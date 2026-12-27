@@ -38,7 +38,7 @@ export const FR: Record<string, string> = {
   'Find me on GitHub': 'Retrouvez-moi sur GitHub', 'Copy email': 'Copier l’e-mail', 'Email copied': 'E-mail copié',
   'Copy failed. Select the address instead.': 'La copie a échoué. Sélectionnez l’adresse à la main.',
   'Daoud Soulaimane — Morocco 🇲🇦': 'Daoud Soulaimane — Maroc 🇲🇦',
-  'Portfolio of Daoud Soulaimane, a developer in Morocco. See MindCare AI, LetterBoxd Plus and more.': 'Portfolio de Daoud Soulaimane, développeur au Maroc. Découvrez MindCare AI, LetterBoxd Plus et d’autres projets.',
+  'Explore the portfolio of Daoud Soulaimane, a developer from Morocco, showcasing creative projects, web development skills, technology experiments, MindCare AI, Letterboxd Plus and more.': 'Découvrez le portfolio de Daoud Soulaimane, développeur au Maroc : projets créatifs, compétences en développement web, expérimentations techniques, MindCare AI, Letterboxd Plus et plus encore.',
 };
 
 const translate = (lang: Lang) => (text: string) => (lang === 'fr' ? FR[text] ?? text : text);
@@ -52,7 +52,7 @@ export function useLanguage() {
   const t = translate(lang);
   useEffect(() => {
     document.documentElement.lang = lang;
-    document.querySelector('meta[name=description]')?.setAttribute('content', t('Portfolio of Daoud Soulaimane, a developer in Morocco. See MindCare AI, LetterBoxd Plus and more.'));
+    document.querySelector('meta[name=description]')?.setAttribute('content', t('Explore the portfolio of Daoud Soulaimane, a developer from Morocco, showcasing creative projects, web development skills, technology experiments, MindCare AI, Letterboxd Plus and more.'));
     try { localStorage.setItem('lang', lang); } catch { /* storage blocked */ }
   }, [lang]);
   return { lang, setLang, t };
