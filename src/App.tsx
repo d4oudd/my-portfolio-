@@ -1,8 +1,9 @@
 import { useEffect, useRef, useState, type ReactNode, type MouseEvent } from 'react';
 import { AnimatePresence, MotionConfig, motion, useReducedMotion, useInView, useScroll, useTransform, type MotionValue } from 'framer-motion';
-import { ArrowUpRight, Menu, Moon, Sun, X, House, Layers, FlaskConical, UserRound, Mail, Github, Linkedin, MapPin, Clock3, Copy, Check, Eye, ArrowDown, Atom, Braces, CodeXml, Database, Sparkles, GitBranch, Wind, Server, Cloud, Film, type LucideIcon } from 'lucide-react';
+import { ArrowUpRight, Menu, Moon, Sun, X, House, Layers, FlaskConical, UserRound, Mail, Github,  MapPin, Clock3, Copy, Check, Eye, ArrowDown, Atom, Braces, CodeXml, Database, Sparkles, GitBranch, Wind, Server, Cloud, Film, type LucideIcon } from 'lucide-react';
 import { LINKS, PROFILE } from './data/portfolio';
 import { Cursor, Ticker } from './effects';
+import { I18n, useI18n, useLanguage } from './i18n';
 import mcD from './assets/mc-desktop.jpg';
 import mcP from './assets/mc-phone.jpg';
 import lbD from './assets/lb-desktop.jpg';
@@ -26,19 +27,26 @@ const Tags = ({ list }: { list: string }) => (
 /* Live time in Casablanca; each digit rolls when it changes */
 const clockFormat = new Intl.DateTimeFormat('en-GB', { timeZone: 'Africa/Casablanca', hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23' });
 function Clock() {
+  const { t } = useI18n();
   const [time, setTime] = useState(() => clockFormat.format(new Date()));
   useEffect(() => { const t = setInterval(() => setTime(clockFormat.format(new Date())), 250); return () => clearInterval(t); }, []);
   return (
     <div className="clock">
-      <span className="place"><MapPin size={16} aria-hidden />Casablanca, Morocco</span>
-      <span className="time"><Clock3 size={18} aria-hidden /><span className="sr">Local time {time.slice(0, 5)}</span>
+      <span className="place"><MapPin size={16} aria-hidden />{t('Casablanca, Morocco')}</span>
+      <span className="time"><Clock3 size={18} aria-hidden /><span className="sr">{t('Local time')} {time.slice(0, 5)}</span>
         <span className="digits" aria-hidden>{time.split('').map((c, i) => <span key={i} className={c === ':' ? 'colon' : 'digit'}><motion.span key={c} initial={{ y: '-90%', opacity: 0 }} animate={{ y: 0, opacity: 1 }}>{c}</motion.span></span>)}</span>
       </span>
     </div>
   );
 }
 
+// Official LinkedIn mark; the padded viewBox balances its solid shape against the outline icons
+const Linkedin = (({ size, ...props }: { size?: number }) => (
+  <svg width={size} height={size} viewBox="-1.5 -1.5 27 27" fill="currentColor" {...props}><path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433c-1.144 0-2.063-.926-2.063-2.065 0-1.138.92-2.063 2.063-2.063 1.14 0 2.064.925 2.064 2.063 0 1.139-.925 2.065-2.064 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z" /></svg>
+)) as LucideIcon;
+
 function Contact() {
+  const { t } = useI18n();
   const [copied, setCopied] = useState('');
   const items: [string, LucideIcon, string, string][] = [
     ['Email', Mail, PROFILE.email && `mailto:${PROFILE.email}`, PROFILE.email],
@@ -49,18 +57,18 @@ function Contact() {
     <footer id="contact" className="cinema contact">
       <div className="blob b1" aria-hidden /><div className="blob b2" aria-hidden />
       <div className="wrap">
-        <h2><Rise text="Have something in mind? Let’s talk." /></h2>
+        <h2><Rise text={t('Have something in mind? Let’s talk.')} /></h2>
         <ul className="ways">{items.map(([label, I, href, value], i) => (
           <motion.li key={label} initial={{ y: 90, rotateX: -50, opacity: 0 }} whileInView={{ y: 0, rotateX: 0, opacity: 1 }} viewport={{ once: true }} transition={{ duration: 0.8, delay: i * 0.12, ease: EASE }}>
-            {href ? <a href={href} {...(href.startsWith('http') ? { target: '_blank', rel: 'noreferrer' } : {})}><I size={34} aria-hidden /><b>{label}</b><span>{value}</span><ArrowUpRight className="go" aria-hidden /></a>
-              : <div className="empty"><I size={34} aria-hidden /><b>{label}</b><span>Not added yet</span></div>}
+            {href ? <a href={href} {...(href.startsWith('http') ? { target: '_blank', rel: 'noopener noreferrer' } : {})}><I size={34} aria-hidden /><b>{t(label)}</b><span>{t(value)}</span><ArrowUpRight className="go" aria-hidden /></a>
+              : <div className="empty"><I size={34} aria-hidden /><b>{t(label)}</b><span>{t('Not added yet')}</span></div>}
           </motion.li>))}</ul>
         <div className="chips">
-          <a className="btn solid" href={PROFILE.email ? `mailto:${PROFILE.email}` : PROFILE.github}>{PROFILE.email ? <Mail size={18} aria-hidden /> : <Github size={18} aria-hidden />}<span>{PROFILE.email ? 'Email me' : 'Find me on GitHub'}</span></a>
-          {PROFILE.email && <button className="btn" onClick={() => navigator.clipboard.writeText(PROFILE.email).then(() => setCopied('Email copied'), () => setCopied('Copy failed. Select the address instead.'))}>{copied === 'Email copied' ? <Check size={18} aria-hidden /> : <Copy size={18} aria-hidden />}<span>Copy email</span></button>}
-          <span aria-live="polite">{copied}</span>
+          <a className="btn solid" href={PROFILE.email ? `mailto:${PROFILE.email}` : PROFILE.github}>{PROFILE.email ? <Mail size={18} aria-hidden /> : <Github size={18} aria-hidden />}<span>{t(PROFILE.email ? 'Email me' : 'Find me on GitHub')}</span></a>
+          {PROFILE.email && <button className="btn" onClick={() => navigator.clipboard.writeText(PROFILE.email).then(() => setCopied('Email copied'), () => setCopied('Copy failed. Select the address instead.'))}>{copied === 'Email copied' ? <Check size={18} aria-hidden /> : <Copy size={18} aria-hidden />}<span>{t('Copy email')}</span></button>}
+          <span aria-live="polite">{t(copied)}</span>
         </div>
-        <div className="sign"><p className="big"><Rise text="Daoud Soulaimane — Morocco 🇲🇦" /></p><Clock /></div>
+        <div className="sign"><p className="big"><Rise text={t('Daoud Soulaimane — Morocco 🇲🇦')} /></p><Clock /></div>
       </div>
     </footer>
   );
@@ -91,7 +99,7 @@ const Out = ({ href, children }: { href: string; children: ReactNode }) =>
 /* Text that rises out of a mask, one piece after another */
 function Rise({ text, delay = 0, letters }: { text: string; delay?: number; letters?: boolean }) {
   return (
-    <span>
+    <span key={text}>
       <span className="sr">{text}</span>
       {text.split(letters ? '' : ' ').map((part, i) => (
         <motion.span key={i} className="mask" aria-hidden initial="hide" whileInView="show" viewport={VIEW}>
@@ -110,7 +118,7 @@ function Write({ text, marks = [], delay = 0 }: { text: string; marks?: string[]
   if (useReducedMotion()) return <>{text}</>;
   const words = text.split(' ');
   return (
-    <motion.span className="write" initial="hide" whileInView="show" viewport={VIEW} transition={{ delayChildren: delay, staggerChildren: Math.min(0.05, 0.9 / words.length) }}>
+    <motion.span key={text} className="write" initial="hide" whileInView="show" viewport={VIEW} transition={{ delayChildren: delay, staggerChildren: Math.min(0.05, 0.9 / words.length) }}>
       <span className="sr">{text}</span>
       {words.map((w, i) => (
         <span key={i} aria-hidden>
@@ -132,7 +140,7 @@ function Ink({ text, marks }: { text: string; marks: string[] }) {
   return (
     <span ref={ref}>
       <span className="sr">{text}</span>
-      {words.map((w, i) => <Word key={i} p={scrollYProgress} from={i / words.length} to={(i + 1) / words.length} still={!!still} mark={marks.includes(w.replace('.', ''))}>{w}</Word>)}
+      {words.map((w, i) => <Word key={w + i} p={scrollYProgress} from={i / words.length} to={(i + 1) / words.length} still={!!still} mark={marks.includes(w.replace('.', ''))}>{w}</Word>)}
     </span>
   );
 }
@@ -152,38 +160,41 @@ function useOpening() {
 }
 
 function Art({ id }: { id: keyof typeof VISUAL }) {
+  const { t } = useI18n();
   const v = VISUAL[id];
   return (
     <div className={`mock ${id}`}>
       <i className="orb" aria-hidden /><i className="orb two" aria-hidden />
       <motion.div className="browser" initial={{ x: '-12%', rotate: -5, opacity: 0 }} whileInView={{ x: 0, rotate: 0, opacity: 1 }} viewport={{ once: true }} transition={{ duration: 1.1, ease: EASE }}>
-        <span aria-hidden><i /><i /><i /></span><img src={v.d} alt={`${v.name} on desktop`} width={1280} height={800} loading="lazy" />
+        <span aria-hidden><i /><i /><i /></span><img src={v.d} alt={t('{name} on desktop').replace('{name}', t(v.name))} width={1280} height={800} loading="lazy" />
       </motion.div>
       <motion.div className="phone" initial={{ y: '40%', rotate: 14, opacity: 0 }} whileInView={{ y: 0, rotate: 4, opacity: 1 }} viewport={{ once: true }} transition={{ duration: 1.1, delay: 0.25, ease: EASE }}>
-        <img src={v.p} alt={`${v.name} on a phone`} width={390} height={844} loading="lazy" />
+        <img src={v.p} alt={t('{name} on a phone').replace('{name}', t(v.name))} width={390} height={844} loading="lazy" />
       </motion.div>
     </div>
   );
 }
 
 function Demo({ id }: { id: Id }) {
-  const [n, setN] = useState(0);
+  const { t, lang } = useI18n();
+  const [n, setN] = useState(() => (id === 'mindcare' && lang === 'en' ? 1 : 0));
   if (id === 'mindcare') return (
     <div className="demo">
-      <div className="chips" role="group" aria-label="Headline language">{LANGS.map((l, i) => <button key={l.code} aria-pressed={i === n} onClick={() => setN(i)}>{l.label}</button>)}</div>
+      <div className="chips" role="group" aria-label={t('Headline language')}>{LANGS.map((l, i) => <button key={l.code} aria-pressed={i === n} onClick={() => setN(i)}>{l.label}</button>)}</div>
       <motion.p key={n} lang={LANGS[n].code} dir="auto" initial={{ clipPath: 'inset(0 100% 0 0)' }} animate={{ clipPath: 'inset(0 0% 0 0)' }} transition={{ duration: 0.7, ease: EASE }}>{LANGS[n].text}</motion.p>
     </div>
   );
   return (
     <div className="demo">
-      <button className="btn" onClick={() => setN((v) => v + 1 + Math.floor(Math.random() * (FILMS.length - 1)))}>Pick a sample film</button>
-      <div className="slot" aria-live="polite"><motion.p key={n} initial={{ y: '-100%' }} animate={{ y: 0 }} transition={{ type: 'spring', bounce: 0.35 }}>{n ? FILMS[n % FILMS.length][0] : 'Tonight: ?'}</motion.p></div>
+      <button className="btn" onClick={() => setN((v) => v + 1 + Math.floor(Math.random() * (FILMS.length - 1)))}>{t('Pick a sample film')}</button>
+      <div className="slot" aria-live="polite"><motion.p key={n} initial={{ y: '-100%' }} animate={{ y: 0 }} transition={{ type: 'spring', bounce: 0.35 }}>{t(n ? FILMS[n % FILMS.length][0] : 'Tonight: ?')}</motion.p></div>
     </div>
   );
 }
 
 /* One full-width scene per project: the screen opens as you scroll to it */
 function Scene({ p, onOpen }: { p: (typeof PROJECTS)[number]; onOpen: (id: Id, e: MouseEvent) => void }) {
+  const { t, lang } = useI18n();
   const ref = useRef<HTMLDivElement>(null);
   const still = useReducedMotion();
   const { scrollYProgress } = useScroll({ target: ref, offset: ['start end', 'end start'] });
@@ -199,13 +210,13 @@ function Scene({ p, onOpen }: { p: (typeof PROJECTS)[number]; onOpen: (id: Id, e
         </motion.div>
         <div className="about-project">
           <div>
-            <p className="lead"><Write text={p.line} marks={['listening', 'Watchlist']} /></p>
+            <p className="lead"><Write text={t(p.line)} marks={['listening', 'd’écoute', 'Watchlist']} /></p>
             <div className="chips">
-              <button className="btn" onClick={(e) => onOpen(p.id, e)}><Eye size={18} aria-hidden /><span>Read about it</span></button>
-              <Out href={LINKS[p.id]}>Visit site</Out>
+              <button className="btn" onClick={(e) => onOpen(p.id, e)}><Eye size={18} aria-hidden /><span>{t('Read about it')}</span></button>
+              <Out href={LINKS[p.id]}>{t('Visit site')}</Out>
             </div>
           </div>
-          <div><Demo id={p.id} /><Tags list={p.tech} /></div>
+          <div><Demo key={lang} id={p.id} /><Tags list={p.tech} /></div>
         </div>
       </div>
     </article>
@@ -213,6 +224,7 @@ function Scene({ p, onOpen }: { p: (typeof PROJECTS)[number]; onOpen: (id: Id, e
 }
 
 function Details({ open, close }: { open: { id: Id; x: number; y: number }; close: () => void }) {
+  const { t } = useI18n();
   const p = PROJECTS.find((q) => q.id === open.id)!;
   const ref = useRef<HTMLDialogElement>(null);
   useEffect(() => { ref.current?.showModal(); document.body.style.overflow = 'hidden'; return () => { document.body.style.overflow = ''; }; }, []);
@@ -220,12 +232,12 @@ function Details({ open, close }: { open: { id: Id; x: number; y: number }; clos
   return (
     <dialog ref={ref} aria-labelledby="dt" onCancel={(e) => { e.preventDefault(); close(); }}>
       <motion.div className={`sheet ${p.tone}`} initial={{ clipPath: `circle(0% at ${at})` }} animate={{ clipPath: `circle(150% at ${at})` }} exit={{ clipPath: `circle(0% at ${at})` }} transition={{ duration: 0.7, ease: EASE }}>
-        <button className="btn close" onClick={close}><X size={18} aria-hidden /><span>Close</span></button>
+        <button className="btn close" onClick={close}><X size={18} aria-hidden /><span>{t('Close')}</span></button>
         <div className="wrap">
           <h2 id="dt"><Rise text={p.title} delay={0.25} /></h2>
-          <p className="lead"><Write text={p.more} delay={0.5} /></p>
+          <p className="lead"><Write text={t(p.more)} delay={0.5} /></p>
           <Tags list={p.tech} />
-          {p.id in LINKS && <Out href={LINKS[p.id]}>Visit project</Out>}
+          {p.id in LINKS && <Out href={LINKS[p.id]}>{t('Visit project')}</Out>}
           <motion.div className="shot" initial={{ y: 80, scale: 0.94 }} animate={{ y: 0, scale: 1 }} transition={{ duration: 0.9, delay: 0.2, ease: EASE }}><Art id={p.id} /></motion.div>
         </div>
       </motion.div>
@@ -235,6 +247,7 @@ function Details({ open, close }: { open: { id: Id; x: number; y: number }; clos
 
 /* The opening shot: the name parts and the product tilts up to face you */
 function Hero({ start }: { start: number }) {
+  const { t } = useI18n();
   const ref = useRef<HTMLElement>(null);
   const reduce = useReducedMotion();
   const [wide, setWide] = useState(() => matchMedia(WIDE).matches);
@@ -258,8 +271,8 @@ function Hero({ start }: { start: number }) {
           <motion.em style={still ? {} : { x: right, opacity: fade }}><Rise letters text="Soulaimane" delay={start + 0.15} /></motion.em>
         </h1>
         <motion.div className="wrap intro" style={still ? {} : { opacity: fade, visibility: hide }}>
-          <p className="lead"><Write text={`I build web apps you can try. Developer in ${PROFILE.location}.`} marks={['try']} delay={start + 0.6} /></p>
-          <a className="btn" href="#work"><span>See the work</span><ArrowDown size={18} aria-hidden /></a>
+          <p className="lead"><Write text={t('I build web apps you can try. Developer in {location}.').replace('{location}', t(PROFILE.location))} marks={['try', 'essayer']} delay={start + 0.6} /></p>
+          <a className="btn" href="#work"><span>{t('See the work')}</span><ArrowDown size={18} aria-hidden /></a>
         </motion.div>
         <Clock />
         <div className="shapes" aria-hidden><i /><i /><i /></div>
@@ -283,9 +296,14 @@ const LINES: [string, [number, number][]][] = [
   ['Selected', [[-7, .11], [-4, .04], [-4, 0], [-1, -.03], [1, -.02], [1, -.03], [5, .02], [6, .09]]],
   ['work', [[-6, .06], [-1, -.01], [1, 0], [7, .06]]],
 ];
+const LINES_FR: typeof LINES = [
+  ['Projets', [[-7, .11], [-4, .05], [-3, .01], [-1, -.02], [1, -.03], [3, .01], [6, .07]]],
+  ['choisis', [[-6, .08], [-4, .03], [-1, 0], [0, -.02], [1, -.01], [4, .02], [7, .08]]],
+];
 const SETTLE = [0.16, 1, 0.3, 1] as const;
 
 function WorkTitle() {
+  const { t, lang } = useI18n();
   const ref = useRef<HTMLHeadingElement>(null);
   const still = useReducedMotion();
   const seen = useInView(ref, { once: true, margin: '0px 0px -22% 0px' });
@@ -296,11 +314,11 @@ function WorkTitle() {
   let n = 0;
   return (
     <h2 id="work-title" ref={ref} className="wrap work-title">
-      <span className="sr">Selected work</span>
-      <motion.span key={plain ? 'plain' : 'anim'} className="wt" aria-hidden
+      <span className="sr">{t('Selected work')}</span>
+      <motion.span key={(plain ? 'plain' : 'anim') + lang} className="wt" aria-hidden
         initial={plain ? false : { rotate: 5, y: 48 }} animate={plain || !seen ? undefined : { rotate: 0, y: 0 }}
         transition={{ duration: 1.7, ease: SETTLE }}>
-        {LINES.map(([word, pose]) => (
+        {(lang === 'fr' ? LINES_FR : LINES).map(([word, pose]) => (
           <span key={word} className="wt-line">
             {[...word].map((c, i) => {
               const delay = n++ * 0.065;
@@ -321,6 +339,13 @@ function WorkTitle() {
 }
 
 export function App() {
+  const i18n = useLanguage();
+  return <I18n.Provider value={i18n}><Site /></I18n.Provider>;
+}
+
+function Site() {
+  const { t, lang, setLang } = useI18n();
+  const [switched, setSwitched] = useState(false); // after a language change, text replays without the intro delay
   const still = useReducedMotion();
   const [dark, setDark] = useState(() => { try { return localStorage.getItem('theme') === 'dark'; } catch { return false; } });
   const [menu, setMenu] = useState(false);
@@ -347,7 +372,7 @@ export function App() {
     return () => io.disconnect();
   }, []);
   const show = (id: Id, e: MouseEvent) => setOpen({ id, x: e.clientX || innerWidth / 2, y: e.clientY || innerHeight / 2 });
-  const start = still ? 0 : 0.7;
+  const start = still || switched ? 0 : 0.7;
 
   return (
     <MotionConfig reducedMotion="user">
@@ -359,33 +384,36 @@ export function App() {
         )}
       </AnimatePresence>
       <Cursor />
-      <a className="skip" href="#main">Skip to content</a>
+      <a className="skip" href="#main">{t('Skip to content')}</a>
       <motion.div className="progress" style={{ scaleX: scrollYProgress }} aria-hidden />
       <header onKeyDown={(e) => e.key === 'Escape' && setMenu(false)}>
-        <nav id="nav" aria-label="Main" className={menu ? 'open' : ''}>
+        <nav id="nav" aria-label={t('Main')} className={menu ? 'open' : ''}>
           {NAV.map(([id, label, Icon]) => (
             <a key={id} href={`#${id}`} onClick={() => setMenu(false)} aria-current={active === id ? 'true' : undefined}>
-              {active === id && <motion.i layoutId="pill" />}<span><Icon size={16} aria-hidden />{label}</span>
+              {active === id && <motion.i layoutId="pill" />}<span><Icon size={16} aria-hidden />{t(label)}</span>
             </a>
           ))}
         </nav>
-        <button className="icon menu" onClick={() => setMenu(!menu)} aria-expanded={menu} aria-controls="nav" aria-label="Menu">{menu ? <X size={18} /> : <Menu size={18} />}</button>
-        <button className="icon" onClick={() => setDark(!dark)} aria-label={dark ? 'Switch to light mode' : 'Switch to dark mode'}>{dark ? <Sun size={18} /> : <Moon size={18} />}</button>
+        <button className="icon menu" onClick={() => setMenu(!menu)} aria-expanded={menu} aria-controls="nav" aria-label={t('Menu')}>{menu ? <X size={18} /> : <Menu size={18} />}</button>
+        <div className="lang" role="group" aria-label={t('Language')}>
+          {(['en', 'fr'] as const).map((c) => <button key={c} lang={c} title={c === 'en' ? 'English' : 'Français'} aria-pressed={lang === c} onClick={() => { setSwitched(true); setLang(c); }}>{c.toUpperCase()}</button>)}
+        </div>
+        <button className="icon" onClick={() => setDark(!dark)} aria-label={t(dark ? 'Switch to light mode' : 'Switch to dark mode')}>{dark ? <Sun size={18} /> : <Moon size={18} />}</button>
       </header>
       <main id="main">
         <Hero start={start} />
-        <Ticker skills={TICKER} />
+        <Ticker skills={TICKER} label={t('Skills')} text={t} />
         <section id="work" aria-labelledby="work-title">
           <WorkTitle />
           {PROJECTS.map((p) => <Scene key={p.id} p={p} onOpen={show} />)}
         </section>
         <motion.section id="lab" {...labOpen} className="lab cinema">
-          <div className="wrap"><h2><Rise text="More projects" /></h2></div>
+          <div className="wrap"><h2><Rise text={t('More projects')} /></h2></div>
           <div ref={lab} className="wrap split">
             <div>
-              <p className="status"><i aria-hidden />IN DEVELOPMENT</p>
+              <p className="status"><i aria-hidden />{t('IN DEVELOPMENT')}</p>
               <h3><Rise text="Khatwa" letters /></h3>
-              <p className="lead"><Write text="A planner meant to connect long-term vision to today’s task, with AI-assisted planning. I’m a co-creator, and it isn’t finished yet." marks={['vision', 'today’s', 'finished']} delay={0.3} /></p>
+              <p className="lead"><Write text={t('A planner meant to connect long-term vision to today’s task, with AI-assisted planning. I’m a co-creator, and it isn’t finished yet.')} marks={['vision', 'today’s', 'finished', 'jour', 'terminé']} delay={0.3} /></p>
               <Tags list="React, TypeScript, Supabase, Gemini" />
             </div>
             <div className="path">
@@ -395,9 +423,9 @@ export function App() {
           </div>
         </motion.section>
         <section id="about" className="wrap about">
-          <h2><Ink text="I like turning an idea into something people can open and use." marks={['idea', 'open', 'use']} /></h2>
+          <h2><Ink text={t('I like turning an idea into something people can open and use.')} marks={['idea', 'open', 'use', 'idée', 'ouvrir', 'utiliser']} /></h2>
           <dl className="stack">
-            {STACK.map(([k, v]) => <div key={k}><dt>{k}</dt>{v.map((s, i) => { const I = ICONS[s] ?? CodeXml; return <motion.dd key={s} translate="no" initial={{ clipPath: 'inset(0 100% 0 0)' }} whileInView={{ clipPath: 'inset(0 0% 0 0)' }} viewport={VIEW} transition={{ duration: 0.6, delay: i * i * 0.012 + i * 0.05, ease: EASE }}><I aria-hidden />{s}</motion.dd>; })}</div>)}
+            {STACK.map(([k, v]) => <div key={k}><dt>{t(k)}</dt>{v.map((s, i) => { const I = ICONS[s] ?? CodeXml; return <motion.dd key={s} translate="no" initial={{ clipPath: 'inset(0 100% 0 0)' }} whileInView={{ clipPath: 'inset(0 0% 0 0)' }} viewport={VIEW} transition={{ duration: 0.6, delay: i * i * 0.012 + i * 0.05, ease: EASE }}><I aria-hidden />{s}</motion.dd>; })}</div>)}
           </dl>
         </section>
         <Contact />

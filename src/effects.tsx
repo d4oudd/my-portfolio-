@@ -3,7 +3,7 @@ import { Sparkle } from 'lucide-react';
 
 /* Curved skills ticker. The entrance is a CSS transition on .tk-reveal; the marquee moves the items.
    Both the blue ribbon and the words are drawn from the same curve, so they always agree. */
-export function Ticker({ skills }: { skills: string[] }) {
+export function Ticker({ skills, label, text }: { skills: string[]; label: string; text: (s: string) => string }) {
   const ref = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const root = ref.current!;
@@ -49,7 +49,7 @@ export function Ticker({ skills }: { skills: string[] }) {
       frame = requestAnimationFrame(tick);
     }, { rootMargin: '0px 0px -12% 0px', threshold: 0.35 });
     reveal.observe(root);
-    const size = new ResizeObserver(measure); size.observe(root);
+    const size = new ResizeObserver(measure); size.observe(root); items.forEach((li) => size.observe(li)); // widths change with the language
     document.fonts.ready.then(measure); document.fonts.addEventListener('loadingdone', measure);
     return () => {
       reveal.disconnect(); size.disconnect(); cancelAnimationFrame(frame);
@@ -60,7 +60,7 @@ export function Ticker({ skills }: { skills: string[] }) {
     <div ref={ref} className="ticker">
       <div className="tk-reveal">
         <svg aria-hidden="true"><path className="tk-ribbon" /><path className="tk-echo" /></svg>
-        <ul aria-label="Skills">{skills.map((t) => <li key={t}>{t}<Sparkle size={16} aria-hidden /></li>)}</ul>
+        <ul aria-label={label}>{skills.map((t) => <li key={t}>{text(t)}<Sparkle size={16} aria-hidden /></li>)}</ul>
       </div>
     </div>
   );
