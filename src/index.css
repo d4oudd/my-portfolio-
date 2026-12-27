@@ -142,8 +142,3 @@ nav span{display:flex;align-items:center;gap:.4rem}nav a::after{content:'';posit
 .cursor i{display:block;width:14px;height:14px;translate:-50% -50%;border-radius:50%;background:#FCF753;box-shadow:0 1px 5px #0008;pointer-events:none;transition:scale .18s ease-out}
 .cursor.over i{scale:1.1}.cursor.down i{scale:.85}.cursor.over.down i{scale:.95}
 html.dot-on,html.dot-on *{cursor:none!important}
-/* Language switch */
-.lang{display:flex;align-items:center;gap:2px;height:46px;padding:4px;background:var(--bg);border:1px solid color-mix(in srgb,var(--ink) 15%,transparent);border-radius:99px;box-shadow:0 8px 30px #0002}
-.lang button{height:100%;min-width:36px;border:0;border-radius:99px;background:transparent;color:inherit;font:650 .85rem 'Instrument Sans Variable';cursor:pointer;transition:background-color .25s,color .25s}
-.lang button:hover{background:color-mix(in srgb,var(--ink) 8%,transparent)}
-.lang button[aria-pressed=true]{background:var(--blue);color:var(--bg)}
